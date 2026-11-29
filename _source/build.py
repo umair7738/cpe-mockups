@@ -1343,6 +1343,8 @@ def page_sales_landing():
   </div>
 </section>
 
+{{{{equipment_sales}}}}
+
 <!-- 4. WHY BUY FROM US -->
 <section class="section">
   <div class="wrap">
@@ -2167,8 +2169,8 @@ def home_rcard(key):
       </article>'''
 
 
-def home_scard(key):
-    """Home 'High-demand used equipment' card. Photo + title -> the machine's own page under sales/used/. key = 'used:<slug>'."""
+def featured_sale_card(key, enquiry_href):
+    """Render a featured used equipment card from a 'used:<slug>' key."""
     it = BY_KEY[key]
     y, m, origin, wh, img = (acf(it, k) for k in ("year", "model", "origin", "working_height", "image"))
     tname = TYPES[tax(it, "machine_type")][1]
@@ -2185,7 +2187,7 @@ def home_scard(key):
           <div class="specs four"><div><strong>{wh:g} m</strong><span>Working ht.</span></div><div><strong>{hours}</strong><span>Hours</span></div><div><strong>{y}</strong><span>Year</span></div><div><strong>{origin}</strong><span>Origin</span></div></div>
           <div class="price"><b>Contact for price</b>UAE &amp; export enquiries</div>
           <div class="mc-btns">
-            <a class="btn btn-navy btn-sm" href="#enquiry" {quote_attrs("sale", f"{y} {m}")}>Enquire to Buy</a>
+            <a class="btn btn-navy btn-sm" href="{enquiry_href}" {quote_attrs("sale", f"{y} {m}")}>Enquire to Buy</a>
             <a class="btn btn-wa btn-icon" href="{wa_url(f"Hi, I'm interested in buying the used {y} {m}.")}" target="_blank" rel="noopener" aria-label="WhatsApp about the {y} {m}">{WA_SVG}</a>
           </div>
         </div>
@@ -2417,6 +2419,10 @@ def sub_nav(pages, current, back_href, back_label, title, label):
 
 
 def render_tokens(html, kind="rental"):
+    if "{{equipment_sales}}" in html:
+        section = (SRC / "pages" / "equipment-sales.html").read_text(encoding="utf-8").rstrip()
+        html = html.replace("{{equipment_sales}}", section)
+
     def _media(m):
         p = m.group(1).split("|")
         return media(p[0], p[1], p[2] if len(p) > 2 and p[2] else "ratio-4-3", len(p) > 3 and p[3] == "eager", p[4] if len(p) > 4 else "")
@@ -2427,7 +2433,8 @@ def render_tokens(html, kind="rental"):
     html = re.sub(r"\{\{card:([\w:-]+)\}\}", lambda m: machine_card(BY_KEY[m.group(1)]), html)
     # home page tokens
     html = re.sub(r"\{\{hrcard:([\w:-]+)\}\}", lambda m: home_rcard(m.group(1)), html)
-    html = re.sub(r"\{\{hscard:([\w:-]+)\}\}", lambda m: home_scard(m.group(1)), html)
+    enquiry_href = "#enquiry-form" if kind == "sales" else "#enquiry"
+    html = re.sub(r"\{\{hscard:([\w:-]+)\}\}", lambda m: featured_sale_card(m.group(1), enquiry_href), html)
     # rental category cards from CATS / GROUPS, e.g. {{homecat:se}} (home fleet grid) / {{groupcard:boom}} (About page)
     html = re.sub(r"\{\{homecat:(\w+)\}\}", lambda m: home_cat(CATS[m.group(1)]), html)
     html = re.sub(r"\{\{groupcard:(\w+)\}\}", lambda m: group_card(GROUPS[m.group(1)]), html)
@@ -2629,7 +2636,11 @@ def build():
         CPE_PAGE = None   # set by listing() while the body renders
         PAGE_LD = None    # set by page functions that want BreadcrumbList + FAQPage JSON-LD
         raw = body() if callable(body) else (SRC / "pages" / f"{body}.html").read_text(encoding="utf-8")
-        head_extra = home_faq_jsonld() if path == "index.html" else ""
+        head_extra = ""
+        if "{{equipment_sales}}" in raw:
+            head_extra += '<link rel="stylesheet" href="assets/css/featured-equipment.css">\n'
+        if path == "index.html":
+            head_extra += home_faq_jsonld()
         if PAGE_LD:
             head_extra += breadcrumb_jsonld(crumbs, path) + faq_jsonld(PAGE_LD["faq"])
         # WordPress: wp_localize_script('cpe-listing', 'CPE', ...) + wp_enqueue_script('cpe-listing', 'assets/js/listing.js')

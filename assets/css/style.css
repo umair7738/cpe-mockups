@@ -94,6 +94,19 @@ p { margin: 0 0 1em; }
 .link-arrow:hover { text-decoration: underline; }
 .link-arrow svg { width: 18px; height: 18px; display: inline; vertical-align: -3px; }
 
+/* Featured used equipment on the Sales landing page */
+.equipment-sales { padding: clamp(48px, 7vw, 80px) 0; background: var(--bg-alt); }
+.equipment-sales .sec-head { margin-bottom: 24px; }
+.equipment-sales h2, .equipment-sales .mc h3 { margin: 0; }
+.equipment-sales .lead { max-width: 620px; margin: 10px 0 0; color: var(--gray); }
+.equipment-sales .mc a { text-decoration: none; }
+.equipment-sales .mc-btns .btn { justify-content: center; min-height: 44px; font-size: 14px; border-radius: 7px; }
+.equipment-sales .btn-navy { background: var(--navy); color: #fff; }
+.equipment-sales .btn-navy:hover { background: var(--navy-2); }
+.equipment-sales .btn-icon { width: 44px; padding: 10px; background: #1fa855; color: #fff; }
+.equipment-sales .btn-icon:hover { background: #178a45; }
+.equipment-sales .more-link { margin-bottom: 0; }
+
 /* ---------- Breadcrumbs ---------- */
 .breadcrumbs {
   font-size: .85rem;
