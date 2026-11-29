@@ -33,10 +33,6 @@ SITE = "https://cherrypickersglobal.com/"
 LINKS = {
     "index.html": "",
     "about.html": "about/",
-    "about-who-we-are.html": "about/who-we-are/",
-    "about-what-we-do.html": "about/what-we-do/",
-    "about-who-we-work-with.html": "about/who-we-work-with/",
-    "about-our-story.html": "about/our-story/",
     "rental.html": "rental/",
     "rental-all.html": "rental/all-machines/",
     "rental-category.html": "rental/scissor-lifts/slab-electric-scissor-lifts/",
@@ -931,12 +927,18 @@ def page_rental_landing():
   <div class="wrap">
     <h2 style="font-size:1.6rem">Who Rents From Us</h2>
     <div class="grid grid-3 mt-24">
-      <div class="industry">{icon("hardhat")} Construction</div>
-      <div class="industry">{icon("building")} Facility management</div>
-      <div class="industry">{icon("plane")} Malls and airports</div>
-      <div class="industry">{icon("warehouse")} Warehousing</div>
-      <div class="industry">{icon("drop")} Industrial, oil and gas</div>
-      <div class="industry">{icon("calendar")} Events and exhibitions</div>
+      <div class="industry">{icon("hardhat")} General Constructions</div>
+      <div class="industry">{icon("wrench")} MEP, HVAC &amp; Fire Proofing</div>
+      <div class="industry">{icon("building")} Facility Management &amp; Building Maintenance</div>
+      <div class="industry">{icon("warehouse")} Warehousing &amp; Logistics</div>
+      <div class="industry">{icon("truck")} Ports &amp; Shipyards</div>
+      <div class="industry">{icon("drop")} Oil, Gas &amp; Petrochemical</div>
+      <div class="industry">{icon("factory")} Manufacturing &amp; Factories</div>
+      <div class="industry">{icon("building")} Data Centres</div>
+      <div class="industry">{icon("calendar")} Events &amp; Exhibitions</div>
+      <div class="industry">{icon("wrench")} Interior Fit-out &amp; Painting</div>
+      <div class="industry">{icon("building")} Large Infrastructure</div>
+      <div class="industry">{icon("globe")} Other Industries</div>
     </div>
   </div>
 </section>
@@ -2210,18 +2212,25 @@ def group_card(g):
 #   Mobile (<=960px): the same nav is an off-canvas drawer with drill-down panels and a Back button
 # WordPress: wp_nav_menu() with a custom walker that prints this markup (menu items: Rental > Boom Lifts > Telescopic …).
 def nav_tree():
+    group_ranges = {"boom": "10 – 58 m", "scissor": "6 – 22 m", "spider": "17 – 36 m"}
+    category_ranges = {
+        "ab": "10 – 43 m", "tb": "10 – 58 m", "eb": "10 – 20 m",
+        "se": "6 – 22 m", "re": "10 – 12 m", "dz": "12 – 22 m",
+    }
     rental = []
     for g in GROUPS.values():
-        note = f"{g['range']} · Coming soon" if g.get("soon") else g["range"]
+        note = group_ranges[g["key"]]
+        if g.get("soon"):
+            note += " · Coming soon"
         rental.append(dict(name=g["name"], url=g["file"], note=note, overview=f"View all {g['name']} →",
-                           children=[dict(name=c["menu"], url=c["file"], note=c["range"]) for c in g["cats"]]))
+                           children=[dict(name=c["menu"], url=c["file"], note=category_ranges[c["key"]]) for c in g["cats"]]))
     return [
         dict(name="Rental", url="rental.html", overview="Rental overview →", children=rental,
              foot=("All rental machines →", "rental-all.html")),
         dict(name="Sales", url="sales.html", overview="Sales overview →", children=[
-            dict(name="Used Equipment", url="sales-used.html"), dict(name="New Equipment", url="sales-new.html"),
-            dict(name="AMC", url="services-amc.html", note="Annual maintenance contracts"),
-            dict(name="Sold Equipment", url="sales-sold.html")]),
+            dict(name="New Equipment", url="sales-new.html"), dict(name="Used Equipment", url="sales-used.html"),
+            dict(name="Sold Equipment", url="sales-sold.html"),
+            dict(name="AMC", url="services-amc.html", note="Annual maintenance contracts")]),
         dict(name="About", url="about.html"),
         dict(name="Blog", url="blog.html"),
         dict(name="Contact", url="contact.html"),
@@ -2393,15 +2402,6 @@ def enquiry(kind="rental", title=None, text=None):
 </section>'''
 
 
-# ------------------------------------------------------------------ About sub-pages: shared "back to About" block
-ABOUT_PAGES = [
-    ("who-we-are", "Who we are", "about-who-we-are.html"),
-    ("what-we-do", "What we do", "about-what-we-do.html"),
-    ("who-we-work-with", "Who we work with", "about-who-we-work-with.html"),
-    ("our-story", "Our story", "about-our-story.html"),
-]
-
-
 # Services sub-pages (Services menu: AMC / On-site Repairs / Workshop Services)
 def sub_nav(pages, current, back_href, back_label, title, label):
     """Back link to the parent page + links to the sibling pages (used at the end of About and Services sub-pages)."""
@@ -2414,11 +2414,6 @@ def sub_nav(pages, current, back_href, back_label, title, label):
     <nav class="cat-chips" aria-label="{label}">{chips}</nav>
   </div>
 </section>'''
-
-
-def about_nav(current):
-    """{{aboutnav:<key>}} – back link to the About page + links to the other About sub-pages."""
-    return sub_nav(ABOUT_PAGES, current, "about.html", "Back to About Us", "More About Cherry Pickers Equipment", "About pages")
 
 
 def render_tokens(html, kind="rental"):
@@ -2437,7 +2432,6 @@ def render_tokens(html, kind="rental"):
     html = re.sub(r"\{\{homecat:(\w+)\}\}", lambda m: home_cat(CATS[m.group(1)]), html)
     html = re.sub(r"\{\{groupcard:(\w+)\}\}", lambda m: group_card(GROUPS[m.group(1)]), html)
     html = html.replace("{{homefaq}}", home_faq_html())
-    html = re.sub(r"\{\{aboutnav:([\w-]+)\}\}", lambda m: about_nav(m.group(1)), html)
 
     def _img(m):  # {{img:name|alt}} / {{img:name|alt|eager}} / {{img:name|alt||css style}}
         p = m.group(1).split("|")
@@ -2492,18 +2486,6 @@ PAGES = [
      "Rent boom lifts and scissor lifts across all 7 UAE emirates – 30 models, 7.8 m to 43 m. Maintenance and used equipment sales too.", "home", [], "home"),
     ("about/index.html", "About Us – Access Equipment Rental Company in Dubai | Cherry Pickers Equipment",
      "Cherry Pickers Equipment rents scissor lifts and boom lifts across the UAE from Dubai Industrial City, with maintenance and used machine sales.", "about", [("About", "")], "about"),
-    ("about/who-we-are/index.html", "Who We Are – Access Equipment Company in Dubai | Cherry Pickers Equipment",
-     "Cherry Pickers Equipment is an access equipment company in Dubai Industrial City – rental, maintenance and used equipment sales from one team.",
-     "about", [("About", "about.html"), ("Who We Are", "")], "about-who-we-are"),
-    ("about/what-we-do/index.html", "What We Do – Rental, Maintenance & Equipment Sales | Cherry Pickers Equipment",
-     "Boom lift and scissor lift rental, maintenance and repair, and used and new equipment sales across the UAE.",
-     "about", [("About", "about.html"), ("What We Do", "")], "about-what-we-do"),
-    ("about/who-we-work-with/index.html", "Who We Work With – Industries We Serve | Cherry Pickers Equipment",
-     "Construction, facility management, malls and airports, warehousing, industrial, oil and gas, and events teams across the UAE use our machines.",
-     "about", [("About", "about.html"), ("Who We Work With", "")], "about-who-we-work-with"),
-    ("about/our-story/index.html", "Our Story, Vision & Mission | Cherry Pickers Equipment",
-     "How Cherry Pickers Equipment grew from sourcing used access equipment into rental, sales, maintenance and safety support in the UAE.",
-     "about", [("About", "about.html"), ("Our Story", "")], "about-our-story"),
     ("rental/index.html", "Scissor Lift & Boom Lift Rental in Dubai and the UAE | Cherry Pickers Equipment",
      f"Rent from {N_RENTAL} scissor lift and boom lift models, 7.8 m to 43 m working height. Daily to long-term hire across all 7 emirates, operators on request.", "rental", [("Rental", "")], page_rental_landing),
     ("rental/all-machines/index.html", f"All Rental Machines – {N_RENTAL} Scissor Lifts & Boom Lifts | Cherry Pickers Equipment",
@@ -2624,6 +2606,9 @@ def build():
     for old in OUT.glob("*.html"):
         if old.name != "index.html":
             old.unlink()
+    # About sub-pages are consolidated into /about/ and no longer have generated routes.
+    for old in ("who-we-are", "what-we-do", "who-we-work-with", "our-story"):
+        shutil.rmtree(OUT / "about" / old, ignore_errors=True)
     # /sales/available/ was renamed to /sales/used/
     shutil.rmtree(OUT / "sales" / "available", ignore_errors=True)
     # rental categories moved under /rental/{main}/ and machine pages became flat /rental/{slug}/ (old URLs: redirects.csv)
