@@ -25,11 +25,11 @@ CATEGORIES = ["Telescopic boom lift", "Articulated boom lift", "Electric boom li
               "Spider lift (coming soon)"]
 EMIRATES = ["Dubai", "Abu Dhabi", "Sharjah", "Ajman", "Ras Al Khaimah", "Fujairah", "Umm Al Quwain"]
 PERIODS = ["Daily", "Weekly", "Monthly", "Long-term", "Not sure"]
-SERVICES = ["AMC – annual maintenance contract", "On-site repair", "Workshop service"]
+SERVICES = ["AMC – annual maintenance contract"]
 DETAILS_PH = {
     "rental": "Working height, indoor/outdoor, site location…",
     "sale": "Year range, working height, quantity, destination…",
-    "service": "Brand, model, the problem and where the machine is…",
+    "service": "Machine list, location and maintenance needs…",
 }
 TYPE_LABELS = [("rental", "Rent"), ("sale", "Buy"), ("service", "Service")]
 

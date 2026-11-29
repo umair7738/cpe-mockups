@@ -47,11 +47,7 @@ LINKS = {
     "sales-used.html": "sales/used/",
     "sales-available.html": "sales/used/",  # alias for old partial links
     "sales-sold.html": "sales/sold/",
-    "services.html": "services/",
-    "maintenance-repair.html": "services/maintenance-repair/",
     "services-amc.html": "services/amc/",
-    "services-on-site-repairs.html": "services/on-site-repairs/",
-    "services-workshop.html": "services/workshop-services/",
     "blog.html": "blog/",
     "blog-detail.html": "blog/boom-lift-vs-scissor-lift/",
     "contact.html": "contact/",
@@ -2057,15 +2053,11 @@ def footer():
       <h3>Company</h3>
       <ul>
         <li><a href="about.html">About us</a></li>
-        <li><a href="services.html">Services</a></li>
-        <li><a href="maintenance-repair.html">Maintenance &amp; Repair</a></li>
-        <li><a href="services-amc.html">AMC</a></li>
-        <li><a href="services-on-site-repairs.html">On-site Repairs</a></li>
-        <li><a href="services-workshop.html">Workshop Services</a></li>
         <li><a href="sales.html">Sales</a></li>
         <li><a href="sales-new.html">New Equipment</a></li>
         <li><a href="sales-used.html">Used Equipment</a></li>
         <li><a href="sales-sold.html">Sold Equipment</a></li>
+        <li><a href="services-amc.html">AMC</a></li>
         <li><a href="blog.html">Blog</a></li>
         <li><a href="contact.html">Contact</a></li>
       </ul>
@@ -2113,8 +2105,8 @@ HOME_FAQ = [
     ("Do you deliver outside Dubai?", "Yes – we deliver and collect across all seven emirates, as soon as possible."),
     ("Do you supply operators?", "Yes, operators are available on request – mention it when you ask for a quote. If your own team operates the machine, they need recognised training such as an IPAF PAL card."),
     ("What do I get with a rental machine?", f"A maintained machine inspected before hire, with both platform and ground controls, delivery and collection arranged by our team, and 24/7 breakdown support on {BREAKDOWN}."),
-    ("Which brands do you rent and sell?", "JLG, Genie and Dingli are our core brands, along with Haulotte, Snorkel, Nifty and Sinoboom."),
-    ("Can you service machines that we own?", "Yes – we offer AMC (annual maintenance contracts), on-site repairs and workshop services for boom lifts and scissor lifts."),
+    ("Which brands do you rent and sell?", "JLG, Genie, Snorkel, Nifty and Dingli."),
+    ("Can you service machines that we own?", "Yes – we offer annual maintenance contracts (AMC) for boom lifts and scissor lifts."),
     ("Can I check a used machine before buying?", "Yes. Every listing shows the year, origin, specs and condition photos, and you can ask for inspection reports and documents before you buy."),
     ("Can you export a machine to my country?", "Yes. We handle packing, logistics and shipping documents – 750+ machines have gone to India and 100+ to Vietnam so far."),
 ]
@@ -2228,11 +2220,8 @@ def nav_tree():
              foot=("All rental machines →", "rental-all.html")),
         dict(name="Sales", url="sales.html", overview="Sales overview →", children=[
             dict(name="Used Equipment", url="sales-used.html"), dict(name="New Equipment", url="sales-new.html"),
-            dict(name="Sold Equipment", url="sales-sold.html")]),
-        dict(name="Services", url="services.html", overview="All services →", children=[
             dict(name="AMC", url="services-amc.html", note="Annual maintenance contracts"),
-            dict(name="On-site Repairs", url="services-on-site-repairs.html", note="Breakdown repair at your site"),
-            dict(name="Workshop Services", url="services-workshop.html", note="Servicing &amp; overhaul in our workshop")]),
+            dict(name="Sold Equipment", url="sales-sold.html")]),
         dict(name="About", url="about.html"),
         dict(name="Blog", url="blog.html"),
         dict(name="Contact", url="contact.html"),
@@ -2414,14 +2403,6 @@ ABOUT_PAGES = [
 
 
 # Services sub-pages (Services menu: AMC / On-site Repairs / Workshop Services)
-SERVICE_PAGES = [
-    ("amc", "AMC – annual maintenance contracts", "services-amc.html"),
-    ("on-site-repairs", "On-site repairs", "services-on-site-repairs.html"),
-    ("workshop-services", "Workshop services", "services-workshop.html"),
-    ("maintenance-repair", "Maintenance & repair overview", "maintenance-repair.html"),
-]
-
-
 def sub_nav(pages, current, back_href, back_label, title, label):
     """Back link to the parent page + links to the sibling pages (used at the end of About and Services sub-pages)."""
     chips = "".join(f'<a class="chip" href="{u}">{n}</a>' for k, n, u in pages if k != current)
@@ -2438,11 +2419,6 @@ def sub_nav(pages, current, back_href, back_label, title, label):
 def about_nav(current):
     """{{aboutnav:<key>}} – back link to the About page + links to the other About sub-pages."""
     return sub_nav(ABOUT_PAGES, current, "about.html", "Back to About Us", "More About Cherry Pickers Equipment", "About pages")
-
-
-def services_nav(current):
-    """{{servicesnav:<key>}} – back link to the Services page + links to the other service pages."""
-    return sub_nav(SERVICE_PAGES, current, "services.html", "Back to Services", "More Services", "Service pages")
 
 
 def render_tokens(html, kind="rental"):
@@ -2462,7 +2438,6 @@ def render_tokens(html, kind="rental"):
     html = re.sub(r"\{\{groupcard:(\w+)\}\}", lambda m: group_card(GROUPS[m.group(1)]), html)
     html = html.replace("{{homefaq}}", home_faq_html())
     html = re.sub(r"\{\{aboutnav:([\w-]+)\}\}", lambda m: about_nav(m.group(1)), html)
-    html = re.sub(r"\{\{servicesnav:([\w-]+)\}\}", lambda m: services_nav(m.group(1)), html)
 
     def _img(m):  # {{img:name|alt}} / {{img:name|alt|eager}} / {{img:name|alt||css style}}
         p = m.group(1).split("|")
@@ -2557,20 +2532,9 @@ PAGES += [
     ("sales/sold/index.html", f"Sold Access Equipment – {N_SOLD} Sales Records | Cherry Pickers Equipment",
      f"Records of {N_SOLD} used boom lifts and scissor lifts sold and exported by Cherry Pickers Equipment, by model, year and destination.", "sales",
      [("Sales", "sales.html"), ("Sold Equipment", "")], page_sales_sold),
-    ("services/index.html", "Access Equipment Services in UAE | Cherry Pickers Equipment",
-     "Equipment rental, maintenance and repair, and used machine sales across the UAE.", "services", [("Services", "")], "services"),
-    ("services/maintenance-repair/index.html", "MEWP Maintenance & Repair in Dubai & UAE | Cherry Pickers Equipment",
-     "Maintenance contracts (AMC), servicing and breakdown repair for boom lifts and scissor lifts.", "services",
-     [("Services", "services.html"), ("Maintenance & Repair", "")], "maintenance"),
     ("services/amc/index.html", "AMC – Annual Maintenance Contracts for Boom Lifts & Scissor Lifts | Cherry Pickers Equipment",
      "Annual maintenance contracts (AMC) for boom lifts and scissor lifts: planned service visits on a fixed schedule, across all seven UAE emirates.",
-     "services", [("Services", "services.html"), ("AMC", "")], "services-amc"),
-    ("services/on-site-repairs/index.html", "On-site Boom Lift & Scissor Lift Repairs in the UAE | Cherry Pickers Equipment",
-     "Breakdown repair at your site for boom lifts and scissor lifts – hydraulic, electrical and drive faults. 24/7 breakdown line +971 56 801 9344.",
-     "services", [("Services", "services.html"), ("On-site Repairs", "")], "services-on-site-repairs"),
-    ("services/workshop-services/index.html", "Workshop Servicing & Overhaul for Boom Lifts & Scissor Lifts | Cherry Pickers Equipment",
-     "Servicing, repair and overhaul of boom lifts and scissor lifts in our workshop in Dubai Industrial City – for machines you own.",
-     "services", [("Services", "services.html"), ("Workshop Services", "")], "services-workshop"),
+     "sales", [("AMC", "")], "services-amc"),
     ("blog/index.html", "Blog – Access Equipment Guides & Tips | Cherry Pickers Equipment",
      "Guides on choosing, renting and operating boom lifts and scissor lifts in the UAE.", "blog", [("Blog", "")], "blog"),
     ("blog/boom-lift-vs-scissor-lift/index.html", "Boom Lift vs Scissor Lift: How to Choose | Cherry Pickers Equipment",
@@ -2629,12 +2593,8 @@ WA_MSG = {
     "sales/new/index.html": f"{WA_HI} I'm interested in buying a new machine.\nModel:\nCountry:",
     "sales/used/index.html": f"{WA_HI} I'm interested in one of your used machines for sale.\nModel:\nCountry:",
     "sales/sold/index.html": f"{WA_HI} I'm looking for a machine like the ones you have sold.\nModel:\nYear range:\nCountry:",
-    "services/index.html": f"{WA_HI} I'd like to know more about your services.",
-    "services/maintenance-repair/index.html": f"{WA_HI} I need service or repair for a machine.\nBrand & model:\nProblem:\nLocation:",
     "contact/index.html": f"{WA_HI} I have an enquiry.",
     "services/amc/index.html": f"{WA_HI} I'd like a quote for an annual maintenance contract (AMC).\nMachines (brand & model):\nNumber of machines:\nLocation:",
-    "services/on-site-repairs/index.html": f"{WA_HI} I have a machine breakdown and need an on-site repair.\nBrand & model:\nProblem:\nLocation:",
-    "services/workshop-services/index.html": f"{WA_HI} I'd like to book a workshop service.\nBrand & model:\nWork needed:",
 }
 for _g in GROUPS.values():
     if not _g.get("soon"):
@@ -2691,7 +2651,7 @@ def build():
         cpe_config = f"<script>window.CPE = {json.dumps(CPE_PAGE)};</script>\n" if CPE_PAGE else ""
         scripts = '<script src="assets/js/listing.js" defer></script>\n' if CPE_PAGE else ""
         robots = '<meta name="robots" content="noindex, follow">\n' if path == "sales/new/index.html" and not NEW else ""
-        kind = {"sales": "sales", "services": "service"}.get(active, "rental")
+        kind = "service" if path == "services/amc/index.html" else {"sales": "sales"}.get(active, "rental")
         body_html, crumbs_html = render_tokens(raw, kind), breadcrumbs(crumbs)
         home = path == "index.html"
         # every page ends with the shared enquiry form, except Contact (own full form) and Home (own #enquiry section)
@@ -2740,6 +2700,9 @@ def write_sitemap(urls):
 # or Rank Math > Redirections (enter / import the same source -> destination pairs as 301).
 def write_redirects():
     rows = [(f"/rental/{old}/", "/" + new) for old, new in OLD_RENTAL_CATS.items()]
+    rows.extend((source, "/services/amc/") for source in (
+        "/services/", "/services/maintenance-repair/", "/services/on-site-repairs/",
+        "/services/workshop-services/"))
     for it in sorted(RENTAL_ITEMS, key=lambda it: it["slug"]):
         t = tax(it, "machine_type")
         rows.append((f"/rental/{OLD_TYPE.get(t, t)}/{it['slug']}/", "/" + machine_path(it)))

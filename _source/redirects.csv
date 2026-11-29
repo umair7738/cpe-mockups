@@ -4,6 +4,10 @@ source,target,regex,code
 /rental/electric-boom-lifts/,/rental/boom-lifts/electric-boom-lifts/,0,301
 /rental/articulated-boom-lifts/,/rental/boom-lifts/articulated-boom-lifts/,0,301
 /rental/telescopic-boom-lifts/,/rental/boom-lifts/telescopic-boom-lifts/,0,301
+/services/,/services/amc/,0,301
+/services/maintenance-repair/,/services/amc/,0,301
+/services/on-site-repairs/,/services/amc/,0,301
+/services/workshop-services/,/services/amc/,0,301
 /rental/electric-scissor-lifts/dingli-1412hd/,/rental/dingli-1412hd/,0,301
 /rental/electric-scissor-lifts/dingli-1612hd/,/rental/dingli-1612hd/,0,301
 /rental/electric-scissor-lifts/genie-gs-1930/,/rental/genie-gs-1930/,0,301
